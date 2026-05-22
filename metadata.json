@@ -1,0 +1,6 @@
+{
+  "name": "PinchPad",
+  "description": "Sovereign native Android companion application for self-hosted PinchPad server.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
