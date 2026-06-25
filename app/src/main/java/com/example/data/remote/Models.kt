@@ -107,6 +107,7 @@ data class NoteCreateRequest(
     val content: String,
     val starred: Int? = null,
     val pinned: Int? = null,
+    val archived: Int? = null,
     @SerialName("pot_id") val potId: String? = null,
     val tags: List<String> = emptyList()
 )
@@ -117,6 +118,7 @@ data class NoteUpdateRequest(
     val content: String? = null,
     val starred: Int? = null,
     val pinned: Int? = null,
+    val archived: Int? = null,
     @SerialName("pot_id") val potId: String? = null,
     val tags: List<String>? = null
 )
@@ -127,7 +129,8 @@ fun NoteCreateRequest.sanitize(): NoteCreateRequest {
         content = if (content.isBlank()) "Empty Pearl" else content.trim(),
         potId = if (potId.isNullOrBlank()) null else potId.trim(),
         starred = starred ?: 0,
-        pinned = pinned ?: 0
+        pinned = pinned ?: 0,
+        archived = archived ?: 0
     )
 }
 
@@ -137,7 +140,8 @@ fun NoteUpdateRequest.sanitize(): NoteUpdateRequest {
         content = if (content.isNullOrBlank()) null else content.trim(),
         potId = if (potId.isNullOrBlank()) null else potId.trim(),
         starred = starred ?: 0,
-        pinned = pinned ?: 0
+        pinned = pinned ?: 0,
+        archived = archived ?: 0
     )
 }
 

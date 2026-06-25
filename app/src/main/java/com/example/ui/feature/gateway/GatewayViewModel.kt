@@ -21,6 +21,7 @@ class GatewayViewModel(
 ) : ViewModel() {
 
     val savedServerUrl = authRepository.serverUrl
+    val savedRawKey = authRepository.rawKey
 
     private val _uiState = MutableStateFlow<GatewayUiState>(GatewayUiState.Idle)
     val uiState: StateFlow<GatewayUiState> = _uiState.asStateFlow()
@@ -33,11 +34,16 @@ class GatewayViewModel(
         viewModelScope.launch {
             _uiState.update { GatewayUiState.Loading }
             val hasSession = authRepository.loadExistingSession()
-            if (hasSession) {
-                _uiState.update { GatewayUiState.Success(true) }
-            } else {
-                _uiState.update { GatewayUiState.Idle }
-            }
+            // The user requested to see the pre-filled login form on startup
+            // even if a valid session exists, instead of auto-navigating.
+            _uiState.update { GatewayUiState.Idle }
+        }
+    }
+
+    fun clearKey() {
+        viewModelScope.launch {
+            authRepository.logout()
+            _uiState.update { GatewayUiState.Idle }
         }
     }
 

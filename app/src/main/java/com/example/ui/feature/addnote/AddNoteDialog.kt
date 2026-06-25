@@ -1,5 +1,6 @@
 package com.example.ui.feature.addnote
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,6 +45,8 @@ fun AddNoteDialog(
     onSubmitAdd: ((NoteCreateRequest) -> Unit)? = null,
     onSubmitEdit: ((String, NoteUpdateRequest) -> Unit)? = null
 ) {
+    BackHandler(onBack = onDismiss)
+
     var title by remember { mutableStateOf(noteToEdit?.title ?: "") }
     var content by remember { mutableStateOf(noteToEdit?.content ?: "") }
     var titleError by remember { mutableStateOf(false) }

@@ -370,10 +370,10 @@ fun DashboardScreen(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
                     )
 
-                    // Claw Out
+                    // Claw Out / Logout
                     NavigationDrawerItem(
-                        icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Claw Out", tint = RedAccent) },
-                        label = { Text("Claw Out", fontWeight = FontWeight.Bold, color = RedAccent) },
+                        icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Logout", tint = RedAccent) },
+                        label = { Text("Logout (Clear Key)", fontWeight = FontWeight.Bold, color = RedAccent) },
                         selected = false,
                         onClick = {
                             viewModel.logout(onLogout)

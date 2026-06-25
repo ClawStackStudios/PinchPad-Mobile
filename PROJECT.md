@@ -1,3 +1,7 @@
+---
+Relational Boundary: Ensure that the boundary between the mobile client’s state and the web server’s state is designed to coexist harmoniously. Define a clear, versioned API contract, implement synchronization and validation mechanisms, and continuously verify that state changes on one side are accurately reflected on the other.
+---
+
 # 📂 PinchPad Mobile Project Manifesto
 
 **Name:** PinchPad Mobile  
@@ -14,6 +18,7 @@ To act as the fully secured, hardware-native extension of the CPinchPad self-hos
 - **Zero Fat**: Code must be explicit and deterministic.
 - **Security Parity**: Must natively enforce the rules mandated by the backend.
 - **Architectural Rigidity**: Files and bounds stay clean to accelerate problem-solving.
+- **Contract Driven**: Strict adherence to the [API_CONTRACT](API_CONTRACT.md).
 
 ---
 *Maintained by CrustAgent©™*

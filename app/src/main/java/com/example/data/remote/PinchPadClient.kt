@@ -31,7 +31,8 @@ suspend fun handleNetworkDiagnostics(response: HttpResponse) {
 
 class PinchPadClient(
     private val baseUrl: String, // Format: http://192.168.1.150:8282 or https://domain.com
-    private val onUnauthorized: (() -> Unit)? = null
+    private val onUnauthorized: (() -> Unit)? = null,
+    engine: io.ktor.client.engine.HttpClientEngine? = null
 ) {
     // 🛡️ Security Check: Ensure standard JSON parser ignores unknown elements (stability lock)
     private val jsonConfig = Json {
@@ -41,25 +42,59 @@ class PinchPadClient(
         explicitNulls = false
     }
 
-    private val client = HttpClient {
-        install(ContentNegotiation) {
-            json(jsonConfig)
-        }
-        defaultRequest {
-            val parsedUrl = io.ktor.http.Url(baseUrl)
-            url.protocol = parsedUrl.protocol
-            url.host = parsedUrl.host
-            url.port = parsedUrl.port
-            val baseSegments = parsedUrl.pathSegments.filter { it.isNotEmpty() }
-            if (baseSegments.isNotEmpty()) {
-                val originalSegments = url.pathSegments.filter { it.isNotEmpty() }
-                url.pathSegments = baseSegments + originalSegments
+    private val client = if (engine != null) {
+        HttpClient(engine) {
+            install(ContentNegotiation) {
+                json(jsonConfig)
+            }
+            defaultRequest {
+                header("X-API-Version", "1.0")
+                header("X-Client-Version", "1.0")
+                header("Accept-Version", "v1")
+                
+                val parsedUrl = io.ktor.http.Url(baseUrl)
+                url.protocol = parsedUrl.protocol
+                url.host = parsedUrl.host
+                url.port = parsedUrl.port
+                val baseSegments = parsedUrl.pathSegments.filter { it.isNotEmpty() }
+                if (baseSegments.isNotEmpty()) {
+                    val originalSegments = url.pathSegments.filter { it.isNotEmpty() }
+                    url.pathSegments = baseSegments + originalSegments
+                }
+            }
+            HttpResponseValidator {
+                validateResponse { response ->
+                    if (response.status == HttpStatusCode.Unauthorized || response.status == HttpStatusCode.Forbidden) {
+                        onUnauthorized?.invoke()
+                    }
+                }
             }
         }
-        HttpResponseValidator {
-            validateResponse { response ->
-                if (response.status == HttpStatusCode.Unauthorized || response.status == HttpStatusCode.Forbidden) {
-                    onUnauthorized?.invoke()
+    } else {
+        HttpClient {
+            install(ContentNegotiation) {
+                json(jsonConfig)
+            }
+            defaultRequest {
+                header("X-API-Version", "1.0")
+                header("X-Client-Version", "1.0")
+                header("Accept-Version", "v1")
+                
+                val parsedUrl = io.ktor.http.Url(baseUrl)
+                url.protocol = parsedUrl.protocol
+                url.host = parsedUrl.host
+                url.port = parsedUrl.port
+                val baseSegments = parsedUrl.pathSegments.filter { it.isNotEmpty() }
+                if (baseSegments.isNotEmpty()) {
+                    val originalSegments = url.pathSegments.filter { it.isNotEmpty() }
+                    url.pathSegments = baseSegments + originalSegments
+                }
+            }
+            HttpResponseValidator {
+                validateResponse { response ->
+                    if (response.status == HttpStatusCode.Unauthorized || response.status == HttpStatusCode.Forbidden) {
+                        onUnauthorized?.invoke()
+                    }
                 }
             }
         }

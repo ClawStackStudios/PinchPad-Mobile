@@ -87,6 +87,7 @@ fun GatewayScreen(
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val savedServerUrl by viewModel.savedServerUrl.collectAsStateWithLifecycle(initialValue = null)
+  val savedRawKey by viewModel.savedRawKey.collectAsStateWithLifecycle(initialValue = null)
   var isUploadMode by remember { mutableStateOf(true) }
   var protocol by remember { mutableStateOf("http") }
   var serverHost by remember { mutableStateOf("") }
@@ -170,10 +171,16 @@ fun GatewayScreen(
   }
 
   // Pre-populate URL if savedServerUrl is available
-  androidx.compose.runtime.LaunchedEffect(savedServerUrl) {
+  androidx.compose.runtime.LaunchedEffect(savedServerUrl, savedRawKey) {
       savedServerUrl?.let { url ->
           if (serverHost.isEmpty() && url.isNotEmpty()) {
               parseAndSetUrl(url)
+          }
+      }
+      savedRawKey?.let { key ->
+          if (keyText.isEmpty() && key.isNotEmpty()) {
+              keyText = key
+              isUploadMode = false // Switch to paste mode so they can see it
           }
       }
   }
@@ -591,6 +598,23 @@ fun GatewayScreen(
         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
       } else {
         Text("Login with Identity", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+      }
+    }
+
+    if (!savedRawKey.isNullOrEmpty()) {
+      Spacer(modifier = Modifier.height(12.dp))
+      androidx.compose.material3.TextButton(
+        onClick = {
+          viewModel.clearKey()
+          keyText = ""
+          serverHost = ""
+          serverPort = ""
+          uploadedKey = null
+          uploadedFileName = null
+        },
+        modifier = Modifier.fillMaxWidth()
+      ) {
+        Text("Clear Saved Key", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
       }
     }
   }

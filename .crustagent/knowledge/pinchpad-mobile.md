@@ -116,6 +116,7 @@ data class NoteCounts(
     val all: Int,
     val starred: Int,
     val pinned: Int,
+    val archived: Int,
     val tags: Int
 )
 
@@ -158,6 +159,7 @@ data class Note(
     val content: String,
     val starred: Int = 0, // SQLite 0 or 1
     val pinned: Int = 0,  // SQLite 0 or 1
+    val archived: Int = 0, // SQLite 0 or 1
     val pot_id: String? = null, // Nullable parent Pot ID
     val tags: String = "[]", // Serialized JSON string array
     val created_at: String,
@@ -166,6 +168,7 @@ data class Note(
 ) {
     val isStarred: Boolean get() = starred == 1
     val isPinned: Boolean get() = pinned == 1
+    val isArchived: Boolean get() = archived == 1
 
     /**
      * Parses the server's raw tags JSON string e.g. "[\"work\", \"home\"]"
@@ -200,6 +203,7 @@ data class NoteCreateRequest(
     val content: String,
     val starred: Int? = null,
     val pinned: Int? = null,
+    val archived: Int? = null,
     @SerialName("pot_id") val potId: String? = null,
     val tags: List<String> = emptyList()
 )
@@ -210,6 +214,7 @@ data class NoteUpdateRequest(
     val content: String? = null,
     val starred: Int? = null,
     val pinned: Int? = null,
+    val archived: Int? = null,
     @SerialName("pot_id") val potId: String? = null,
     val tags: List<String>? = null
 )
@@ -284,8 +289,9 @@ PinchPad Android client will query the following unified API routes:
 | `PUT` | `/api/notes/{id}` | Yes | Updates a note's title, content, starred, pinned, or pot. |
 | `PATCH` | `/api/notes/{id}/starred` | Yes | Toggles the starred status of a note. |
 | `PATCH` | `/api/notes/{id}/pinned` | Yes | Toggles the pinned status of a note. |
+| `PATCH` | `/api/notes/{id}/archived` | Yes | Toggles the archived status of a note. |
 | `DELETE` | `/api/notes/{id}` | Yes | Deletes a specific note (pearl). |
-| `GET` | `/api/notes/counts` | Yes | Fast query for totals (`all`, `starred`, `pinned`, `tags`). |
+| `GET` | `/api/notes/counts` | Yes | Fast query for totals (`all`, `starred`, `pinned`, `archived`, `tags`). |
 | `POST` | `/api/notes/bulk` | Yes | Syncs multiple notes in bulk. |
 | `GET` | `/api/notes/export` | Yes | Exports notes into standard formats (`zip`/`markdown`). |
 | `GET` | `/api/pots` | Yes | Fetches all Pots (folders) with live pearl counts. |
@@ -505,6 +511,29 @@ class PinchPadClient(
     }
 
     /**
+     * 7b. Toggle Archived Status
+     */
+    suspend fun toggleArchived(
+        sessionToken: String,
+        noteId: String,
+        archived: Boolean
+    ): Result<Note> = withContext(Dispatchers.IO) {
+        runCatching {
+            val response: HttpResponse = client.patch("api/notes/$noteId/archived") {
+                header(HttpHeaders.Authorization, "Bearer $sessionToken")
+                contentType(ContentType.Application.Json)
+                setBody(mapOf("value" to if (archived) 1 else 0))
+            }
+
+            if (response.status == HttpStatusCode.OK) {
+                response.body<NoteSingleResponse>().data
+            } else {
+                throw Exception("Toggle archived failed: ${response.status.value}")
+            }
+        }
+    }
+
+    /**
      * 8. Delete Note (Pearl)
      */
     suspend fun deleteNote(sessionToken: String, noteId: String): Result<Boolean> = withContext(Dispatchers.IO) {
@@ -694,7 +723,8 @@ fun NoteCreateRequest.sanitize(): NoteCreateRequest {
         content = if (content.isBlank()) "Empty Pearl" else content.trim(),
         potId = if (potId.isNullOrBlank()) null else potId.trim(),
         starred = starred ?: 0,
-        pinned = pinned ?: 0
+        pinned = pinned ?: 0,
+        archived = archived ?: 0
     )
 }
 
@@ -704,7 +734,8 @@ fun NoteUpdateRequest.sanitize(): NoteUpdateRequest {
         content = if (content.isNullOrBlank()) null else content.trim(),
         potId = if (potId.isNullOrBlank()) null else potId.trim(),
         starred = starred ?: 0,
-        pinned = pinned ?: 0
+        pinned = pinned ?: 0,
+        archived = archived ?: 0
     )
 }
 ```

@@ -12,7 +12,7 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.pinchpad.cyzqw"
+    applicationId = "com.aistudio.pinchpad.xkjrq"
     minSdk = 24
     targetSdk = 36
     versionCode = 1
@@ -110,6 +110,8 @@ dependencies {
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
+  
+  testImplementation("io.ktor:ktor-client-mock:2.3.12")
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
